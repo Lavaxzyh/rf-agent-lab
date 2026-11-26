@@ -3,17 +3,18 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import model from '../data/blc-baseline.json'
 import './blc.css'
+import { bindSceneTheme } from '../theme'
 
 export function BLCArt() {
   const p = model.parameters
   return <svg viewBox="-7 -4.6 14 9.2" className="blc-art" role="img" aria-label="baseline 分支线耦合器导体俯视图，尺寸依据工程参数">
     <defs><pattern id="blc-layout-grid" width=".5" height=".5" patternUnits="userSpaceOnUse"><path d="M.5 0H0V.5" fill="none" stroke="currentColor" strokeOpacity=".08" strokeWidth=".015" /></pattern></defs>
     <rect x="-7" y="-4.6" width="14" height="9.2" fill="url(#blc-layout-grid)" />
-    <rect x={-model.board.width / 2} y={-model.board.height / 2} width={model.board.width} height={model.board.height} fill="#65e7d1" fillOpacity=".035" stroke="#36535e" strokeWidth=".025" />
+    <rect x={-model.board.width / 2} y={-model.board.height / 2} width={model.board.width} height={model.board.height} fill="var(--accent)" fillOpacity=".035" stroke="var(--svg-edge)" strokeWidth=".025" />
     <g transform="scale(1 -1)" fill="currentColor">{model.rects.map((rect) => <rect key={rect.name} x={rect.x} y={rect.y} width={rect.width} height={rect.height} />)}</g>
-    {model.ports.map((port) => <g key={port.name}><circle cx={port.x} cy={-port.y} r=".105" fill="#e4c79a" /><text x={port.x + (port.x < 0 ? -.45 : .45)} y={-port.y + .16} textAnchor={port.x < 0 ? 'end' : 'start'} fill="#b9cccc" fontSize=".4" fontFamily="monospace">{port.name}</text></g>)}
-    <text x="-5.4" y="-3.8" fill="#8ea7aa" fontSize=".28" fontFamily="monospace">BASELINE / CONDUCTOR LAYOUT</text>
-    <text x="-5.4" y="4.1" fill="#8ea7aa" fontSize=".27" fontFamily="monospace">Lmain {p.lmain} · Lbranch {p.lbranch} mm</text>
+    {model.ports.map((port) => <g key={port.name}><circle cx={port.x} cy={-port.y} r=".105" fill="var(--warm)" /><text x={port.x + (port.x < 0 ? -.45 : .45)} y={-port.y + .16} textAnchor={port.x < 0 ? 'end' : 'start'} fill="var(--soft)" fontSize=".4" fontFamily="monospace">{port.name}</text></g>)}
+    <text x="-5.4" y="-3.8" fill="var(--muted)" fontSize=".28" fontFamily="monospace">BASELINE / CONDUCTOR LAYOUT</text>
+    <text x="-5.4" y="4.1" fill="var(--muted)" fontSize=".27" fontFamily="monospace">Lmain {p.lmain} · Lbranch {p.lbranch} mm</text>
   </svg>
 }
 
@@ -59,6 +60,7 @@ function BLCViewer() {
     const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(15, 30, 20); scene.add(key)
     const rim = new THREE.DirectionalLight(0x65e7d1, 1.3); rim.position.set(-20, 15, -10); scene.add(rim)
     const grid = new THREE.GridHelper(36, 36, 0x355c64, 0x16303c); grid.position.y = -.16; scene.add(grid)
+    const unbindTheme = bindSceneTheme(scene, grid)
     const p = model.parameters
     const substrate = new THREE.Group(), ground = new THREE.Group(), signal = new THREE.Group(), ports = new THREE.Group()
     scene.add(substrate, ground, signal, ports)
@@ -115,7 +117,7 @@ function BLCViewer() {
     }
     draw()
     return () => {
-      cancelAnimationFrame(frame); observer.disconnect(); controls.dispose(); actions.current = null
+      cancelAnimationFrame(frame); unbindTheme(); observer.disconnect(); controls.dispose(); actions.current = null
       scene.traverse((object) => { const mesh = object as THREE.Mesh; mesh.geometry?.dispose(); if (mesh.material) for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) material.dispose() })
       renderer.dispose(); renderer.domElement.remove()
     }

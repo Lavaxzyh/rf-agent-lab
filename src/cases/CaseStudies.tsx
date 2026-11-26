@@ -5,16 +5,17 @@ import data from '../data/qr-grid-patch.json'
 import { isPanelEnabled, siteIdentity } from '../site-config'
 import BLCCase, { BLCArt } from './BLCCase'
 import QRDownloads from './QRDownloads'
+import { bindSceneTheme } from '../theme'
 
 type CurveId = keyof typeof data.curves
 type SolverId = keyof typeof data.metrics
 const slug = 'qr-grid-patch'
 const curveStyles: Record<CurveId, { label: string; color: string; dash?: string }> = {
-  measurement: { label: '论文实测 · 数字化', color: '#e7f1f1' },
-  paperFEM: { label: '论文 FEM · 数字化', color: '#718a99', dash: '2 5' },
-  hfss: { label: 'HFSS / FEM', color: '#65e7d1' },
-  cst: { label: 'CST / FIT', color: '#e4c79a', dash: '8 4' },
-  feko: { label: 'FEKO / MoM', color: '#91a9cf', dash: '8 3 2 3' },
+  measurement: { label: '论文实测 · 数字化', color: 'var(--curve-measurement)' },
+  paperFEM: { label: '论文 FEM · 数字化', color: 'var(--curve-paper)', dash: '2 5' },
+  hfss: { label: 'HFSS / FEM', color: 'var(--curve-hfss)' },
+  cst: { label: 'CST / FIT', color: 'var(--curve-cst)', dash: '8 4' },
+  feko: { label: 'FEKO / MoM', color: 'var(--curve-feko)', dash: '8 3 2 3' },
 }
 const curveIds = Object.keys(curveStyles) as CurveId[]
 const solverIds: SolverId[] = ['hfss', 'cst', 'feko']
@@ -26,11 +27,11 @@ function PixelArt({ compact = false }: { compact?: boolean }) {
   return <svg viewBox="0 0 380 245" role="img" aria-label="依据复现参数绘制的 72 单元像素贴片俯视示意" className={`pixel-art ${compact ? 'compact' : ''}`}>
     <defs><pattern id="pixel-grid" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M19 0H0V19" fill="none" stroke="currentColor" strokeOpacity=".09" /></pattern></defs>
     <rect width="380" height="245" fill="url(#pixel-grid)" />
-    <rect x="34" y="31" width="312" height="184" rx="3" fill="#0b2130" stroke="#36535e" />
+    <rect x="34" y="31" width="312" height="184" rx="3" fill="var(--svg-board)" stroke="var(--svg-edge)" />
     {data.geometry.matrix.map((row, r) => [...row].map((value, c) => value === '1' && <rect key={`${r}-${c}`} x={38 + c * 19} y={39 + (7 - r) * 19} width="19" height="19" fill="currentColor" fillOpacity={.5 + r * .05} />))}
-    <path d="M166 222H214M190 223V239" stroke="#e4c79a" strokeWidth="1" />
-    <text x="37" y="21" fill="#8ea7aa" fontSize="10" fontFamily="monospace">48 × 24 mm / 16 × 8 GRID</text>
-    <text x="228" y="234" fill="#8ea7aa" fontSize="10" fontFamily="monospace">y=0 / FEED SIDE</text>
+    <path d="M166 222H214M190 223V239" stroke="var(--warm)" strokeWidth="1" />
+    <text x="37" y="21" fill="var(--muted)" fontSize="10" fontFamily="monospace">48 × 24 mm / 16 × 8 GRID</text>
+    <text x="228" y="234" fill="var(--muted)" fontSize="10" fontFamily="monospace">y=0 / FEED SIDE</text>
   </svg>
 }
 
@@ -95,6 +96,7 @@ function AntennaModel() {
     const grid = new THREE.GridHelper(100, 20, 0x355c64, 0x16303c)
     grid.position.y = -5
     scene.add(grid)
+    const unbindTheme = bindSceneTheme(scene, grid)
     const groups = layers.map(() => { const group = new THREE.Group(); scene.add(group); return group })
     const metal = new THREE.MeshStandardMaterial({ color: 0xe4c79a, metalness: 0.65, roughness: 0.36, side: THREE.DoubleSide })
     const dielectric = new THREE.MeshStandardMaterial({ color: 0x367a7d, roughness: 0.62, transparent: true, opacity: 0.45, depthWrite: false })
@@ -163,7 +165,7 @@ function AntennaModel() {
     const onLost = (event: Event) => { event.preventDefault(); setFallback(true) }
     renderer.domElement.addEventListener('webglcontextlost', onLost)
     return () => {
-      cancelAnimationFrame(frame); observer.disconnect(); intersection.disconnect(); controls.dispose(); api.current = null
+      cancelAnimationFrame(frame); unbindTheme(); observer.disconnect(); intersection.disconnect(); controls.dispose(); api.current = null
       const materials = new Set<THREE.Material>()
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
@@ -234,7 +236,7 @@ function S11Chart() {
         {[-6, -10].map((db) => <g key={db}><line x1="68" x2={right} y1={y(db)} y2={y(db)} stroke="#54707b" strokeDasharray="3 5" /><text x={right - 5} y={y(db) - 5} textAnchor="end">{db} dB</text></g>)}
         {shown.map((id) => <path key={id} d={points[id].map(([f, db], i) => `${i ? 'L' : 'M'}${x(f).toFixed(3)},${y(db).toFixed(3)}`).join(' ')} fill="none" stroke={curveStyles[id].color} strokeWidth={id === 'measurement' ? 2.2 : 1.8} strokeDasharray={curveStyles[id].dash} />)}
         <line x1={x(cursor)} x2={x(cursor)} y1="30" y2="320" stroke="#8ea7aa" strokeDasharray="3 4" />
-        {shown.map((id) => { const p = closest(id); return <circle key={id} cx={x(p[0])} cy={y(p[1])} r="3.5" fill={curveStyles[id].color} stroke="#081925" strokeWidth="1.5" /> })}
+        {shown.map((id) => { const p = closest(id); return <circle key={id} cx={x(p[0])} cy={y(p[1])} r="3.5" fill={curveStyles[id].color} stroke="var(--surface)" strokeWidth="1.5" /> })}
       </g>
       <rect x="68" y="30" width={plotSpan} height="290" fill="transparent" onPointerMove={(event) => {
         const rect = event.currentTarget.getBoundingClientRect()

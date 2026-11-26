@@ -705,13 +705,21 @@ h2 em {
   position: absolute;
   top: 20px;
   right: 22px;
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 6px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
   font: 10px 'DM Mono', monospace;
   text-align: right;
   pointer-events: none;
+}
+
+.demo-readout-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .demo-readout strong {

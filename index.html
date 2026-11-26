@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#07131f" />
+    <script>
+      // Apply the saved choice before the first paint; retain the original dark default.
+      try {
+        const theme = localStorage.getItem('rf-agent-lab-theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f4f8fa' : '#07131f';
+      } catch { document.documentElement.dataset.theme = 'dark'; }
+    </script>
     <meta name="description" content="RF Agent Lab by Lavax — tools, AI agents and reproducible research for RF, microwave and antenna engineering." />
     <meta property="og:title" content="RF Agent Lab · Lavax" />
     <meta property="og:description" content="Connecting AI to RF Engineering. Open-source tools, interactive experiments and traceable research." />

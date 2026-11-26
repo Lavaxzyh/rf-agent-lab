@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import './cases/cases.css'
 import { isPanelEnabled, siteIdentity, type PanelId } from './site-config'
+import { bindSceneTheme, setTheme, useTheme } from './theme'
 const CaseStudies = lazy(() => import('./cases/CaseStudies'))
 const DocsPage = lazy(() => import('./docs/DocsPage'))
 // Retain the original demo-blog implementation without publishing its examples.
@@ -111,7 +112,8 @@ function ArrayPatternDemo() {
     controls.target.set(defaultCameraTarget.x, defaultCameraTarget.y, defaultCameraTarget.z)
     controlsRef.current = controls
 
-    scene.add(new THREE.HemisphereLight(0xbdeee6, 0x06131f, 1.35))
+    const hemisphereLight = new THREE.HemisphereLight(0xbdeee6, 0x06131f, 1.35)
+    scene.add(hemisphereLight)
     const keyLight = new THREE.DirectionalLight(0xe9fff9, 2.4)
     scene.add(keyLight)
     const rimLight = new THREE.PointLight(0x65e7d1, 7, 5)
@@ -132,6 +134,7 @@ function ArrayPatternDemo() {
     const vertexCount = (thetaSteps + 1) * (phiSteps + 1)
     const positions = new Float32Array(vertexCount * 3)
     const colors = new Float32Array(vertexCount * 3)
+    const magnitudes = new Float64Array(vertexCount)
     const indices: number[] = []
 
     for (let thetaIndex = 0; thetaIndex < thetaSteps; thetaIndex += 1) {
@@ -172,11 +175,24 @@ function ArrayPatternDemo() {
     const peakColor = new THREE.Color('#e4c79a')
     const sampleColor = new THREE.Color()
 
+    const updateColors = () => {
+      const colorAttribute = geometry.getAttribute('color') as THREE.BufferAttribute
+      for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+        const magnitude = magnitudes[vertex]
+        if (magnitude < 0.55) {
+          sampleColor.lerpColors(deepColor, midColor, magnitude / 0.55)
+        } else {
+          sampleColor.lerpColors(midColor, peakColor, (magnitude - 0.55) / 0.45)
+        }
+        colorAttribute.setXYZ(vertex, sampleColor.r, sampleColor.g, sampleColor.b)
+      }
+      colorAttribute.needsUpdate = true
+    }
+
     const updatePattern = (next: ArrayParameters) => {
       const theta0 = THREE.MathUtils.degToRad(next.theta)
       const phi0 = THREE.MathUtils.degToRad(next.phi)
       const positionAttribute = geometry.getAttribute('position') as THREE.BufferAttribute
-      const colorAttribute = geometry.getAttribute('color') as THREE.BufferAttribute
       let vertex = 0
 
       for (let thetaIndex = 0; thetaIndex <= thetaSteps; thetaIndex += 1) {
@@ -201,24 +217,35 @@ function ArrayPatternDemo() {
             magnitude * sinTheta * Math.sin(phi),
           )
 
-          if (magnitude < 0.55) {
-            sampleColor.lerpColors(deepColor, midColor, magnitude / 0.55)
-          } else {
-            sampleColor.lerpColors(midColor, peakColor, (magnitude - 0.55) / 0.45)
-          }
-          colorAttribute.setXYZ(vertex, sampleColor.r, sampleColor.g, sampleColor.b)
+          magnitudes[vertex] = magnitude
           vertex += 1
         }
       }
 
       positionAttribute.needsUpdate = true
-      colorAttribute.needsUpdate = true
+      updateColors()
       geometry.computeVertexNormals()
       geometry.computeBoundingSphere()
     }
 
     updatePatternRef.current = updatePattern
     updatePattern(defaultArrayParameters)
+    const unbindTheme = bindSceneTheme(scene, polarGrid, (theme) => {
+      const light = theme === 'light'
+      // Cool, restrained teal for the white UI; preserve the original dark palette.
+      deepColor.set(light ? '#153e58' : '#123c55')
+      midColor.set(light ? '#087b82' : '#38a99f')
+      peakColor.set(light ? '#39b9b0' : '#e4c79a')
+      material.specular.set(light ? '#31545d' : '#b9cccc')
+      material.shininess = light ? 30 : 95
+      hemisphereLight.intensity = light ? 1.1 : 1.35
+      keyLight.intensity = light ? 1.25 : 2.4
+      rimLight.intensity = light ? 1 : 7
+      wireMaterial.color.set(light ? '#315b6a' : '#b9cccc')
+      wireMaterial.opacity = light ? 0.035 : 0.055
+      stage.dataset.beamPalette = light ? 'teal' : 'original'
+      updateColors()
+    })
 
     const resize = () => {
       const width = Math.max(1, stage.clientWidth)
@@ -242,6 +269,8 @@ function ArrayPatternDemo() {
 
     return () => {
       window.cancelAnimationFrame(frame)
+      unbindTheme()
+      delete stage.dataset.beamPalette
       resizeObserver.disconnect()
       controls.dispose()
       cameraRef.current = null
@@ -325,8 +354,8 @@ function ArrayPatternDemo() {
           role="img"
         />
         <div className="demo-readout">
-          <span>NX × NY</span><strong>{parameters.nx} × {parameters.ny}</strong>
-          <span>SCAN</span><strong>θ {parameters.theta}° / φ {parameters.phi}°</strong>
+          <div className="demo-readout-row"><span>NX × NY</span><strong>{parameters.nx} × {parameters.ny}</strong></div>
+          <div className="demo-readout-row"><span>SCAN</span><strong>θ {parameters.theta}° / φ {parameters.phi}°</strong></div>
         </div>
         <span className="demo-gesture">DRAG · ROTATE / WHEEL · ZOOM</span>
       </div>
@@ -494,6 +523,7 @@ function renderMarkdown(body: string) {
 }
 
 export default function App() {
+  const theme = useTheme()
   const [activeArticle, setActiveArticle] = useState<string | null>(null)
   const [activeCase, setActiveCase] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -586,6 +616,10 @@ export default function App() {
           ))}
         </nav>
 
+        <button className="theme-toggle" type="button" aria-label={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'} title={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'} aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{theme === 'dark' ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></> : <path d="M20 14.5A8.6 8.6 0 0 1 9.5 4 8.6 8.6 0 1 0 20 14.5Z" />}</svg>
+          <span>{theme === 'dark' ? '浅色' : '深色'}</span>
+        </button>
         <a className="nav-github" href="https://github.com/Lavaxzyh" target="_blank" rel="noreferrer">
           GitHub →
         </a>
