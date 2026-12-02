@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import FieldAtlas from './FieldAtlas'
+import labMark from './assets/rf-agent-lab.svg'
 import './cases/cases.css'
 import { isPanelEnabled, siteIdentity, type PanelId } from './site-config'
 import { bindSceneTheme, setTheme, useTheme } from './theme'
@@ -599,7 +600,7 @@ export default function App() {
     <div className="site-shell">
       <header className="topbar">
         <a className="brand" href="#hero" aria-label={`${siteIdentity.name} home`} onClick={() => scrollToPanel('hero')}>
-          <span className="brand-mark">⌬</span>
+          <img className="brand-mark" src={labMark} width="32" height="32" alt="" />
           <span>{siteIdentity.name}</span>
         </a>
 
@@ -877,7 +878,7 @@ export default function App() {
               <footer className="footer docs-footer">
                 <div>
                   <a className="brand" href="#hero" onClick={() => scrollToPanel('hero')}>
-                    <span className="brand-mark">⌬</span>
+                    <img className="brand-mark" src={labMark} width="32" height="32" alt="" />
                     <span>{siteIdentity.name}</span>
                   </a>
                   <p>© 2026 Lavax · Technical notes and project materials for research and education.</p>
