@@ -1,6 +1,7 @@
 /* Shared UI and plot tokens. The default palette remains the original dark theme. */
 :root {
   color-scheme: dark;
+  --nav-line: rgba(156, 190, 202, .32);
   --stage-bg: #081925;
   --svg-board: #0b2130;
   --svg-edge: #36535e;
@@ -20,6 +21,7 @@
   --surface: #ffffff;
   --surface-2: #eaf1f5;
   --line: rgba(35, 71, 88, .2);
+  --nav-line: rgba(35, 71, 88, .32);
   --muted: #506775;
   --soft: #334e5c;
   --text: #132f40;
@@ -58,7 +60,6 @@
 }
 :root[data-theme='light'] .topbar { background: rgba(248, 251, 252, .94); }
 :root[data-theme='light'] .panel-tinted { background: rgba(227, 237, 242, .4); }
-:root[data-theme='light'] .nav-links button:is(:hover, .active),
 :root[data-theme='light'] .demo-directory button { color: var(--accent); border-color: rgba(8, 121, 111, .3); background: var(--accent-dim); }
 :root[data-theme='light'] .button-primary { color: #ffffff; }
 :root[data-theme='light'] :is(.skill-card, .mcp-card, .docs-project-card) { background: var(--surface); box-shadow: var(--shadow); }

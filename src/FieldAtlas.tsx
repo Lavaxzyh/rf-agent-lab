@@ -46,7 +46,7 @@ export default function FieldAtlas() {
       <div className="atlas-copy">
         <h1>RF <em>Agent Lab</em></h1>
         <p className="atlas-intro">AI 工具、射频仿真案例与阵列方向图。</p>
-        <a className="atlas-action" href="#demos">进入三维波束实验室</a>
+        <a className="atlas-action" href="#demos">三维波束可视化</a>
       </div>
       <BeamCut/>
     </div>

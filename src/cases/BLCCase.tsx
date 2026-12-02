@@ -150,6 +150,6 @@ export default function BLCCase() {
       <p className="blc-port-legend">P1 输入 · P2 直通<br />P3 耦合 · P4 隔离</p>
       <div className="blc-download"><a className="button button-primary" href={`${downloadRoot}${model.download.file}`} download="blc_baseline.aedt">下载 baseline 工程 <span>↓</span></a><p>.aedt · {(model.download.bytes / 1024).toFixed(1)} KB<br />HFSS / AEDT 2026 R1<br />仅工程文件，不含求解缓存。</p><a className="blc-parameters-link" href={`${downloadRoot}parameters.json`} download="blc-baseline-parameters.json">参数 JSON ↓</a></div>
     </aside></div>
-    <footer className="blc-credit"><span>模型来源 / Lavax · BLC Pipeline Demo · baseline</span><span>工程归档 / {model.archived}</span></footer>
+    <footer className="blc-credit">工程归档 / {model.archived}</footer>
   </div>
 }

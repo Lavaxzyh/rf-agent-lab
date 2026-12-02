@@ -58,8 +58,8 @@
 .case-overview-metrics small { font-size: 10px; color: var(--muted); }
 .case-toc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; border-bottom: 1px solid var(--line); padding: 10px 0 20px; }
 .case-toc > span { font: 9px 'DM Mono', monospace; color: var(--muted); margin-right: auto; }
-.case-toc button { color: var(--soft); padding: 8px; font-size: 11px; border-radius: 5px; }
-.case-toc button:hover { color: var(--accent); background: var(--accent-dim); }
+.case-toc button { color: var(--soft); padding: 8px 10px; font-size: 11px; border: 1px solid var(--nav-line); border-radius: 6px; background: var(--surface); }
+.case-toc button:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
 .case-section { padding-top: 66px; scroll-margin-top: 24px; }
 .case-section-heading { margin-bottom: 26px; }
 .case-section-heading h2 { font-size: clamp(23px, 2.8vw, 32px); line-height: 1.6; font-weight: 500; margin: 10px 0; }

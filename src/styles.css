@@ -123,9 +123,10 @@ p {
 
 .nav-links button {
   padding: 9px 12px;
-  border: 1px solid transparent;
+  border: 1px solid var(--nav-line);
   border-radius: 999px;
-  color: var(--muted);
+  color: var(--soft);
+  background: var(--surface);
   font: 11px 'DM Mono', monospace;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -135,15 +136,26 @@ p {
 .nav-links button:hover,
 .nav-links button.active {
   color: var(--accent);
-  border-color: rgba(101, 231, 209, .28);
-  background: rgba(101, 231, 209, .08);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.nav-links button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
 
 .nav-github {
   color: var(--accent);
   font: 12px 'DM Mono', monospace;
   margin-left: 8px;
+  padding: 8px 9px;
+  border: 1px solid var(--nav-line);
+  border-radius: 8px;
+  white-space: nowrap;
 }
+
+.nav-github:hover, .back-link:hover { border-color: var(--accent); background: var(--accent-dim); }
 
 .mcp-card.mcp-card-featured { border-color: rgba(101, 231, 209, .32); background: linear-gradient(120deg, rgba(101, 231, 209, .07), transparent); }
 .mcp-card > div { min-width: 0; }
@@ -964,6 +976,9 @@ h2 em {
 .back-link {
   display: inline-block;
   color: var(--soft);
+  padding: 6px 9px;
+  border: 1px solid var(--nav-line);
+  border-radius: 6px;
   font: 11px 'DM Mono', monospace;
   margin-bottom: 55px;
 }

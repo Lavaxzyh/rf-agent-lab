@@ -18,11 +18,11 @@
   {
     "id": "cst",
     "label": "CST / FIT",
-    "software": "CST 2026.1",
+    "software": "CST Studio Suite 2026 SP1",
     "archiveDate": "2026-08-04",
     "filename": "qr-grid-patch-cst.zip",
-    "bytes": 64350,
-    "sha256": "56d61fa9b858c964559ff484a15c72c756767e56136f586601748dec5b4632c9",
+    "bytes": 64389,
+    "sha256": "4036c06c69becb29463e810ffd129a7480a94b8b3a2da7acaecd3052e5b8d14e",
     "files": [
       {
         "name": "QR_Patch_CST_TD_WaveguidePort_20260728.cst",
@@ -34,11 +34,11 @@
   {
     "id": "feko",
     "label": "FEKO / MoM",
-    "software": "FEKO 2026.0",
+    "software": "Altair Feko 2026",
     "archiveDate": "2026-08-04",
     "filename": "qr-grid-patch-feko.zip",
-    "bytes": 804374,
-    "sha256": "c4cf1398e553613889e8865f4753620b4e4469b70b255da62172ff57151339a2",
+    "bytes": 804405,
+    "sha256": "fdce362c899185709c1ea90ae8a1131b24d0a6ac3ac52d2614296d19a44e628c",
     "files": [
       {
         "name": "QR_Patch_MoM_EdgePort_20260728.cfx",

@@ -611,6 +611,7 @@ export default function App() {
               className={activePanel === id ? 'active' : ''}
               onClick={() => scrollToPanel(id)}
               aria-label={`Go to ${id}`}
+              aria-current={activePanel === id ? 'page' : undefined}
             >
               {id === 'paper2hfss' ? 'Paper2HFSS' : id === 'demos' ? 'Visual Lab' : id === 'cases' ? 'Case Studies' : id}
             </button>

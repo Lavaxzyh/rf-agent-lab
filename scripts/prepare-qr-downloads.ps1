@@ -8,8 +8,8 @@ $sourceRoot = (Resolve-Path -LiteralPath $SourceDirectory).Path
 $paper = Get-Content -LiteralPath (Join-Path $siteDirectory 'src/data/qr-grid-patch.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $variants = @(
     @{ id = 'hfss'; label = 'HFSS / FEM'; software = 'HFSS / AEDT 2026 R1'; folder = 'HFSS_FEM'; names = @('QR_Patch_FEM_ModalRegion_20260728_v1.aedt') },
-    @{ id = 'cst'; label = 'CST / FIT'; software = 'CST 2026.1'; folder = ('CST_FDTD' + [char]0x7c7b + [char]0x65f6 + [char]0x57df); names = @('QR_Patch_CST_TD_WaveguidePort_20260728_v1.cst') },
-    @{ id = 'feko'; label = 'FEKO / MoM'; software = 'FEKO 2026.0'; folder = 'FEKO_MoM'; names = @('QR_Patch_MoM_EdgePort_20260728_v3.cfx', 'QR_Patch_MoM_EdgePort_20260728_v3.fek') }
+    @{ id = 'cst'; label = 'CST / FIT'; software = 'CST Studio Suite 2026 SP1'; build = '2026.1 Release (change 1489198)'; folder = ('CST_FDTD' + [char]0x7c7b + [char]0x65f6 + [char]0x57df); names = @('QR_Patch_CST_TD_WaveguidePort_20260728_v1.cst') },
+    @{ id = 'feko'; label = 'FEKO / MoM'; software = 'Altair Feko 2026'; build = '2026-5018 (Release/2026.0.0)'; folder = 'FEKO_MoM'; names = @('QR_Patch_MoM_EdgePort_20260728_v3.cfx', 'QR_Patch_MoM_EdgePort_20260728_v3.fek') }
 )
 # Only these four explicitly named native files are read. No solver is launched;
 # no report, results cache, log or source-folder scripts are copied or executed.
@@ -41,10 +41,11 @@ foreach ($variant in $variants) {
             try { $inputStream.CopyTo($entryStream) } finally { $inputStream.Dispose(); $entryStream.Dispose() }
             if ((Get-FileHash -LiteralPath $nativePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $file.sha256) { throw "Source changed while packaging: $($file.name)" }
         }
+        $buildLine = if ($variant.build) { "Archived solver build: $($variant.build)`n" } else { '' }
         $readme = @"
 QR-grid patch antenna / $($variant.label)
 Software used for the archived project: $($variant.software)
-Engineering archive: 2026-08-04
+${buildLine}Engineering archive: 2026-08-04
 
 AI-assisted reproduction: Lavax / RF Agent Lab.
 Original antenna design and topology-optimization method: $($paper.source.authors)
