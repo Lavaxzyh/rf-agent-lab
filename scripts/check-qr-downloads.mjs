@@ -20,7 +20,7 @@ try {
   const card = page.locator('a.case-feature[href="#/cases/qr-grid-patch"]')
   assert.match(await card.innerText(), /可下载/)
   await card.click()
-  const select = page.getByLabel('工程版本', { exact: true })
+  const select = page.getByLabel('求解器 / 方法 · 工程修订号', { exact: true })
   await select.waitFor()
   assert.equal(await select.inputValue(), 'hfss')
   assert.deepEqual(await select.locator('option').allTextContents(), downloads.map((item) => `${item.label} · ${item.revision}`))

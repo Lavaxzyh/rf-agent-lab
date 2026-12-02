@@ -26,8 +26,8 @@ function contrast(a, b) {
 }
 try {
   await page.goto(`${url}/#hero`)
-  await page.getByRole('button', { name: '切换到浅色主题' }).waitFor()
-  assert.equal(await theme(), 'dark', 'Keep the original dark default')
+  await page.getByRole('button', { name: '切换到深色主题' }).waitFor()
+  assert.equal(await theme(), 'light', 'Default to light without a saved choice')
   for (const current of ['dark', 'light']) {
     await choose(current)
     for (const id of ['hero', 'mcp', 'cases', 'skills', 'demos', 'docs']) {
@@ -125,8 +125,9 @@ try {
   await blocked.addInitScript(() => { for (const name of ['getItem', 'setItem']) Storage.prototype[name] = () => { throw new DOMException('Blocked', 'SecurityError') } })
   const blockedPage = await blocked.newPage()
   await blockedPage.goto(`${url}/#hero`)
-  await blockedPage.getByRole('button', { name: '切换到浅色主题' }).click()
-  await blockedPage.waitForFunction(() => document.documentElement.dataset.theme === 'light')
+  assert.equal(await blockedPage.locator('html').getAttribute('data-theme'), 'light')
+  await blockedPage.getByRole('button', { name: '切换到深色主题' }).click()
+  await blockedPage.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
   await blocked.close()
   assert.deepEqual(errors, [])
   console.log('PASS: light/dark palettes, six panels, QR/BLC models, S11/code, persistent choice, cross-tab sync, retained model state, blocked storage, contrast, four viewport sizes.')

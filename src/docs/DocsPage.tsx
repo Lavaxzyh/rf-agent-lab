@@ -107,11 +107,11 @@ export default function DocsPage({ selected }: { selected: string | null }) {
         <h3>{title}</h3>
         <div className="tag-row"><span>#PyAEDT</span><span>#API Reference</span></div>
         <span className="docs-open">阅读文档 <span>→</span></span>
-      </a></div> : <p className="empty-state">暂无匹配文档。试试 PyAEDT、S 参数或 API。</p>}
-    </> : !detail ? <div className="docs-not-found"><p className="eyebrow">DOCUMENT NOT FOUND</p><h2>这份文档暂未上线。</h2><a className="back-link" href="#docs">← Back to Docs</a></div> : <>
+      </a></div> : <p className="empty-state">未找到匹配文档。</p>}
+    </> : !detail ? <div className="docs-not-found"><h2>未找到文档</h2><a className="back-link" href="#docs">← Back to Docs</a></div> : <>
       <a className="back-link" href="#docs">← Back to Docs</a>
-      <header className="docs-detail-header"><p className="eyebrow">HFSS / PYAEDT · {snapshot.pyaedt_version} · 2026-10-13</p><h1>{title}</h1><p>整理 / Lavax · API 参数对照与离线数据核对已完成；实际 AEDT 工程导出尚未验证。</p></header>
-      <div className="docs-detail-facts"><span>{snapshot.members.length} 个 API 接口与属性</span><span>{checks.checks.length} 个核心接口参数对照</span><span>{files.length} 份手册与配套文件</span></div>
+      <header className="docs-detail-header"><p className="eyebrow">HFSS / PyAEDT {snapshot.pyaedt_version} · Lavax · 2026-10-13</p><h1>{title}</h1><p>已核对 API 参数及离线数据；未验证 AEDT 工程导出。</p></header>
+      <div className="docs-detail-facts"><span>API 成员 {snapshot.members.length} 项</span><span>参数对照 {checks.checks.length} 项</span><span>文件 {files.length} 份</span></div>
       <div className="docs-reader"><aside className="docs-sidebar"><p className="docs-kicker">COLLECTION FILES</p><nav aria-label="文档集合文件">{files.map((file) => <a key={file.name} href={fileUrl(file.name)} aria-current={filename === file.name ? 'page' : undefined}><span>{file.label}</span><small>{file.name}</small></a>)}</nav>{toc.length > 0 && <><p className="docs-kicker docs-toc-title">ON THIS PAGE</p><nav className="docs-toc" aria-label="当前文档目录">{toc.map((item) => <a key={item.id} href={fileUrl(filename, item.id)}>{item.text}</a>)}</nav></>}</aside>
         <div className="docs-content"><div className="docs-file-bar"><div><strong>{currentFile!.label}</strong><span>{currentFile!.name}</span></div><button className="button button-quiet" onClick={download}>下载当前文件 ↓</button></div>
           <div className="docs-markdown"><Markdown remarkPlugins={[remarkGfm]} skipHtml components={{

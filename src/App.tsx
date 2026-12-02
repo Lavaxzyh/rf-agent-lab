@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import FieldAtlas from './FieldAtlas'
 import './cases/cases.css'
 import { isPanelEnabled, siteIdentity, type PanelId } from './site-config'
 import { bindSceneTheme, setTheme, useTheme } from './theme'
@@ -308,7 +309,7 @@ function ArrayPatternDemo() {
     { key: 'ny', label: 'Elements / Y', unit: '', min: 1, max: 20, step: 1 },
     { key: 'dx', label: 'Spacing / X', unit: ' λ', min: 0.1, max: 2, step: 0.1 },
     { key: 'dy', label: 'Spacing / Y', unit: ' λ', min: 0.1, max: 2, step: 0.1 },
-    { key: 'theta', label: 'Elevation', unit: '°', min: 0, max: 90, step: 1 },
+    { key: 'theta', label: 'Polar angle θ', unit: '°', min: 0, max: 90, step: 1 },
     { key: 'phi', label: 'Azimuth', unit: '°', min: 0, max: 360, step: 1 },
   ]
 
@@ -343,10 +344,10 @@ function ArrayPatternDemo() {
             />
           </label>
         ))}
-        <p className="demo-hint">调整阵元数量、间距与扫描方向，实时观察三维归一化阵因子。拖动波束查看空间形态；此演示用于直观理解，不替代全波仿真。</p>
+        <p className="demo-hint">均匀矩形阵列的归一化阵因子，不含阵元方向图与互耦。θ 自阵面法线量起。</p>
       </div>
       <div className="array-canvas-wrap">
-        {webglUnavailable && <p className="webgl-notice" role="status">当前浏览器无法启用 WebGL，三维波束展示暂不可用。其他栏目仍可正常阅读。</p>}
+        {webglUnavailable && <p className="webgl-notice" role="status">WebGL 不可用，无法显示三维阵因子。</p>}
         <div
           ref={stageRef}
           className="array-three-stage"
@@ -401,7 +402,7 @@ const articles = Object.entries(articleFiles)
 const skills: Skill[] = [
   {
     name: 'Codex Profile Switch',
-    description: 'A compact workflow switcher for separate Codex profiles and local development contexts.',
+    description: '切换本地 Codex 配置。',
     level: 'Featured',
     tags: ['Codex', 'Workflow'],
     href: 'https://github.com/Lavaxzyh/codex-profile-switch',
@@ -411,7 +412,7 @@ const skills: Skill[] = [
 const mcps: MCPItem[] = [
   {
     name: 'ads-mcp',
-    description: '面向 Keysight ADS 的开源 MCP 服务，以无界面工作流连接原理图构建、网表生成、hpeesofsim 仿真、S 参数读取与 Touchstone 导出。运行需要本机已授权的 ADS。',
+    description: '无界面生成原理图与网表，调用 hpeesofsim 仿真并导出 Touchstone 文件。需本机 ADS 许可。',
     status: 'Open Source',
     flow: 'Schematic → Simulation → S-parameters',
     href: 'https://github.com/Lavaxzyh/ads-mcp',
@@ -600,7 +601,6 @@ export default function App() {
         <a className="brand" href="#hero" aria-label={`${siteIdentity.name} home`} onClick={() => scrollToPanel('hero')}>
           <span className="brand-mark">⌬</span>
           <span>{siteIdentity.name}</span>
-          <small>by Lavax</small>
         </a>
 
         <nav className="nav-links" aria-label="Primary navigation">
@@ -634,54 +634,7 @@ export default function App() {
             }}
             className={`panel hero-panel ${activePanel === 'hero' ? 'panel-active' : ''}`}
           >
-            <div className="panel-inner hero-inner">
-              <div className="hero-grid">
-                <div className="hero-copy">
-                  <p className="eyebrow">AI × RF × ANTENNA ENGINEERING</p>
-                  <h1>
-                    Connecting AI to<br />
-                    <em>RF Engineering.</em>
-                  </h1>
-                  <p className="hero-lede">
-                    Tools, agents and reproducible research for RF, microwave and antenna engineering.
-                    Explore open-source workflows, interactive experiments and traceable results.
-                  </p>
-                  <div className="hero-actions">
-                    <button className="button button-primary" onClick={() => scrollToPanel('skills')}>
-                      Explore Skills <span>→</span>
-                    </button>
-                    <button className="button button-quiet" onClick={() => scrollToPanel(isPanelEnabled('docs') ? 'docs' : 'cases')}>
-                      {isPanelEnabled('docs') ? 'Read Technical Notes' : 'Explore Case Studies'} <span>→</span>
-                    </button>
-                  </div>
-                  <div className="hero-meta">
-                    <span>Researcher / Builder</span>
-                    <span className="meta-dot" />
-                    <span>Research Preview · 2026</span>
-                  </div>
-                </div>
-
-                <div className="hero-visual" aria-label="Abstract electromagnetic field visualization" role="img">
-                  <div className="field-orbit orbit-one" />
-                  <div className="field-orbit orbit-two" />
-                  <div className="field-orbit orbit-three" />
-                  <div className="field-core">
-                    <span>AI × RF</span>
-                    <small>ENGINEERING LAB</small>
-                  </div>
-                  <span className="visual-label label-top">S11 / S21 / f0</span>
-                  <span className="visual-label label-bottom">PARAMETRIC · TRACEABLE · ITERATIVE</span>
-                </div>
-              </div>
-
-              <section className="intro-strip">
-                <p>
-                  Engineering notes for people who want to understand <strong>why</strong> a simulation can be
-                  trusted.
-                </p>
-                <span>01 · 05</span>
-              </section>
-            </div>
+            <FieldAtlas />
           </section>
 
           <section

@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import model from '../data/blc-baseline.json'
 import './blc.css'
 import { bindSceneTheme } from '../theme'
+import { createBoardInspection } from './boardInspection'
 
 export function BLCArt() {
   const p = model.parameters
@@ -18,12 +19,13 @@ export function BLCArt() {
   </svg>
 }
 
-type DisplayState = { substrate: boolean; ground: boolean; ports: boolean; separated: boolean; rotate: boolean }
-const defaults: DisplayState = { substrate: true, ground: true, ports: true, separated: false, rotate: false }
+type View = 'default' | 'top' | 'bottom'
+type DisplayState = { substrate: boolean; ground: boolean; ports: boolean; separated: boolean; rotate: boolean; seeThrough: boolean }
+const defaults: DisplayState = { substrate: true, ground: true, ports: true, separated: false, rotate: false, seeThrough: true }
 
 function BLCViewer() {
   const host = useRef<HTMLDivElement>(null)
-  const actions = useRef<{ update: (state: DisplayState) => void; view: (top: boolean) => void } | null>(null)
+  const actions = useRef<{ update: (state: DisplayState) => void; view: (preset: View) => void } | null>(null)
   const [display, setDisplay] = useState<DisplayState>(defaults)
   const [fallback, setFallback] = useState(false)
   useEffect(() => {
@@ -46,16 +48,16 @@ function BLCViewer() {
     controls.enableDamping = true; controls.dampingFactor = .075
     controls.minDistance = 10; controls.maxDistance = 90
     controls.autoRotate = false; controls.autoRotateSpeed = .45
-    const setView = (top: boolean) => {
+    const setView = (preset: View) => {
       controls.enableDamping = false
       // update once to consume pending orbit/pan momentum, then restore exact defaults.
       controls.update()
-      camera.up.set(0, top ? 0 : 1, top ? -1 : 0)
-      camera.position.set(top ? 0 : 26, top ? 42 : 24, top ? .001 : 26)
+      if (preset === 'default') camera.position.set(26, 24, 26)
+      else camera.position.set(0, preset === 'top' ? 42 : -41, .001)
       controls.target.set(0, .5, 0)
       controls.update(); controls.enableDamping = true
     }
-    setView(false)
+    setView('default')
     scene.add(new THREE.HemisphereLight(0xd8fff1, 0x152c46, 2.5))
     const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(15, 30, 20); scene.add(key)
     const rim = new THREE.DirectionalLight(0x65e7d1, 1.3); rim.position.set(-20, 15, -10); scene.add(rim)
@@ -71,6 +73,8 @@ function BLCViewer() {
     substrateEdges.position.copy(substrateMesh.position); substrate.add(substrateEdges)
     const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(model.board.width, model.board.height), new THREE.MeshStandardMaterial({ color: 0x344952, metalness: .5, roughness: .55, side: THREE.DoubleSide }))
     groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.y = -.003; ground.add(groundMesh)
+    const inspectBack = createBoardInspection(scene, grid, groundMesh.material, [dielectric])
+    let seeThrough = defaults.seeThrough
 
     // Union the eight rectangles into disjoint cells; no overlapping surfaces or made-up dimensions.
     const xs = [...new Set(model.rects.flatMap((r) => [r.x, r.x + r.width]))].sort((a, b) => a - b)
@@ -105,6 +109,7 @@ function BLCViewer() {
       substrate.position.y = state.separated ? 1.3 : 0
       signal.position.y = state.separated ? 3 : 0
       controls.autoRotate = state.rotate
+      seeThrough = state.seeThrough && state.ground
     }
     actions.current = { update, view: setView }
     update(defaults)
@@ -113,6 +118,7 @@ function BLCViewer() {
     let frame = 0
     const draw = () => {
       frame = requestAnimationFrame(draw); controls.update()
+      inspectBack(camera, controls.target, seeThrough)
       renderer.render(scene, camera)
     }
     draw()
@@ -123,14 +129,14 @@ function BLCViewer() {
     }
   }, [])
   useEffect(() => { actions.current?.update(display) }, [display])
-  const reset = () => { setDisplay({ ...defaults }); actions.current?.update(defaults); actions.current?.view(false) }
+  const reset = () => { setDisplay({ ...defaults }); actions.current?.update(defaults); actions.current?.view('default') }
   return <figure className="model-card blc-model">
     <div className="model-status"><span>BASELINE / 3D MODEL</span><span>UNIT · mm</span></div>
-    <div className="blc-stage" ref={host}>{fallback && <div className="blc-fallback"><BLCArt /><p>当前环境不支持 WebGL，已显示导体俯视图。HFSS 工程仍可下载。</p></div>}</div>
-    <div className="blc-view-controls"><div className="model-actions"><button disabled={fallback} onClick={() => actions.current?.view(false)}>45° 视角</button><button disabled={fallback} onClick={() => actions.current?.view(true)}>俯视</button><button disabled={fallback} aria-pressed={display.rotate} onClick={() => setDisplay((current) => ({ ...current, rotate: !current.rotate }))}>Auto rotate · {display.rotate ? 'ON' : 'OFF'}</button><button disabled={fallback} onClick={reset}>重置视角与显示 ↺</button></div>
-      <div className="blc-toggles">{([['substrate', '基板'], ['ground', '接地面'], ['ports', '端口面'], ['separated', '分层展示']] as const).map(([key, label]) => <label key={key}><input type="checkbox" disabled={fallback} checked={display[key]} onChange={(event) => setDisplay((current) => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</div>
+    <div className="blc-stage" ref={host}>{fallback && <div className="blc-fallback"><BLCArt /><p>WebGL 不可用 · 导体俯视图</p></div>}</div>
+    <div className="blc-view-controls"><div className="model-actions"><button disabled={fallback} onClick={() => actions.current?.view('default')}>45° 视角</button><button disabled={fallback} onClick={() => actions.current?.view('top')}>俯视</button><button disabled={fallback} onClick={() => actions.current?.view('bottom')}>底视</button><button disabled={fallback} aria-pressed={display.rotate} onClick={() => setDisplay((current) => ({ ...current, rotate: !current.rotate }))}>Auto rotate · {display.rotate ? 'ON' : 'OFF'}</button><button disabled={fallback} onClick={reset}>重置视角与显示 ↺</button></div>
+      <div className="blc-toggles">{([['substrate', '基板'], ['ground', '接地面'], ['ports', '端口面'], ['separated', '分层展示'], ['seeThrough', '透视接地面']] as const).map(([key, label]) => <label key={key}><input type="checkbox" disabled={fallback || (key === 'seeThrough' && !display.ground)} checked={display[key]} onChange={(event) => setDisplay((current) => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</div>
     </div>
-    <figcaption>按 baseline 工程参数重建 · 拖动旋转，滚轮缩放。{display.separated ? '当前为分层示意，层间距离不代表实际厚度。' : '金属为零厚度 PEC 面。'}</figcaption>
+    <figcaption>导体：零厚度 PEC 面。{!fallback && '背面透视仅用于结构展示。'}{display.separated && ' 分层间距不按比例。'}</figcaption>
   </figure>
 }
 
@@ -138,8 +144,8 @@ export default function BLCCase() {
   const downloadRoot = `${import.meta.env.BASE_URL}models/blc-baseline/`
   return <div className="panel-inner case-page blc-page">
     <a className="back-link" href="#cases">← Back to Case Studies</a>
-    <header className="blc-header"><div><p className="eyebrow">MODEL / 002 · HFSS · BASELINE</p><h1>单节 3 dB <em>分支线耦合器。</em></h1><p>四端口、单节微带结构，用于等功率分配与正交相位输出。基于 RO4360G2 基板，展示 baseline 定稿参数。</p></div><span className="blc-header-stamp">BLC<br /><small>BRANCH-LINE COUPLER</small></span></header>
-    <div className="blc-layout"><BLCViewer /><aside className="blc-details"><p className="case-kicker">MODEL AT A GLANCE</p><h2>baseline <em>/ HFSS</em></h2>
+    <header className="blc-header"><div><h1>单节 3 dB <em>分支线耦合器</em></h1><p>四端口微带网络；设计目标：等功分配、输出相位差 90°。</p></div><span className="blc-header-stamp">BLC<br /><small>BRANCH-LINE COUPLER</small></span></header>
+    <div className="blc-layout"><BLCViewer /><aside className="blc-details"><h2>baseline <em>/ HFSS</em></h2>
       <dl><div><dt>仿真频段</dt><dd>7.25–8.4 GHz</dd></div><div><dt>基板</dt><dd>RO4360G2 · 0.508 mm</dd></div><div><dt>材料参数</dt><dd>εr 6.4 · tanδ 0.0038</dd></div><div><dt>端口</dt><dd>4 × Wave Port · 50 Ω 归一化</dd></div></dl>
       <p className="blc-port-legend">P1 输入 · P2 直通<br />P3 耦合 · P4 隔离</p>
       <div className="blc-download"><a className="button button-primary" href={`${downloadRoot}${model.download.file}`} download="blc_baseline.aedt">下载 baseline 工程 <span>↓</span></a><p>.aedt · {(model.download.bytes / 1024).toFixed(1)} KB<br />HFSS / AEDT 2026 R1<br />仅工程文件，不含求解缓存。</p><a className="blc-parameters-link" href={`${downloadRoot}parameters.json`} download="blc-baseline-parameters.json">参数 JSON ↓</a></div>

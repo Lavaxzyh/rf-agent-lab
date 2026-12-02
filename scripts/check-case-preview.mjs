@@ -13,7 +13,7 @@ try {
   await page.goto(`${url}/#hero`)
   assert.equal(await page.title(), 'RF Agent Lab · Lavax')
   assert.equal(await page.locator('.topbar .brand > span').last().innerText(), 'RF Agent Lab')
-  assert.equal(await page.locator('#hero h1 em').innerText(), 'RF Engineering.')
+  assert.equal(await page.locator('#hero h1').innerText(), 'RF Agent Lab')
   const navigation = await page.locator('.nav-links button').evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')))
   assert.deepEqual(navigation.filter((name) => !['Go to docs', 'Go to paper2hfss'].includes(name)), ['Go to mcp', 'Go to cases', 'Go to skills', 'Go to demos'])
   for (const width of [1440, 834, 390, 320]) {
@@ -91,7 +91,7 @@ try {
   assert.equal(await page.locator('tbody .minimum-status.boundary').count(), 0)
   await page.reload()
   await page.locator('.case-source').waitFor()
-  await page.getByRole('link', { name: '← Back to Case Studies' }).click()
+  await page.getByRole('link', { name: '← 案例目录' }).click()
   await page.locator('a.case-feature[href="#/cases/qr-grid-patch"]').waitFor()
   await page.goBack()
   await page.locator('.case-source').waitFor()

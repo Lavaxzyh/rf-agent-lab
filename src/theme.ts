@@ -3,7 +3,7 @@ import type { ArrowHelper, Color, GridHelper, Material, PolarGridHelper, Scene }
 
 export type Theme = 'dark' | 'light'
 const storageKey = 'rf-agent-lab-theme'
-export const getTheme = (): Theme => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+export const getTheme = (): Theme => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 
 export function setTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
@@ -15,13 +15,17 @@ function subscribe(callback: () => void) {
   const observer = new MutationObserver(callback)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   const onStorage = (event: StorageEvent) => {
-    if (event.key === storageKey || event.key === null) setTheme(event.newValue === 'light' ? 'light' : 'dark')
+    if (event.key === storageKey || event.key === null) {
+      const theme = event.newValue === 'dark' ? 'dark' : 'light'
+      document.documentElement.dataset.theme = theme
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f4f8fa' : '#07131f')
+    }
   }
   window.addEventListener('storage', onStorage)
   return () => { observer.disconnect(); window.removeEventListener('storage', onStorage) }
 }
 
-export const useTheme = () => useSyncExternalStore(subscribe, getTheme, () => 'dark' as Theme)
+export const useTheme = () => useSyncExternalStore(subscribe, getTheme, () => 'light' as Theme)
 
 // Recolor an existing scene, never recreate the renderer, camera or model controls.
 export function bindSceneTheme(scene: Scene, grid: GridHelper | PolarGridHelper, onThemeChange?: (theme: Theme) => void) {
