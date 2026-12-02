@@ -101,10 +101,15 @@ p {
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  flex: none;
-  display: block;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
 }
 
 .nav-links {
