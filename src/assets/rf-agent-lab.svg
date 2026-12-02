@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <title>RF Agent Lab</title>
+  <rect x=".5" y=".5" width="39" height="39" rx="10" fill="#0c3038" stroke="#32716f"/>
+  <!-- Split-aperture A with a terminal on its feed line. -->
+  <path d="M6.8 30.5 16.1 9.8h3.6l-5.9 13.1h4.9l-1.5 3.3h-4.9l-1.9 4.3z" fill="#e4faf5"/>
+  <path d="m19.5 16.1 6.2 13.3" fill="none" stroke="#66e3cb" stroke-width="3.6"/>
+  <circle cx="26" cy="30" r="3" fill="#66e3cb"/>
+  <!-- Two wavefronts radiating from the apex. -->
+  <path d="M23.8 12.8a7.4 7.4 0 0 1 4.4 5.1M25.1 7.9a12.4 12.4 0 0 1 8 9"
+        fill="none" stroke="#66e3cb" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
