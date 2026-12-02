@@ -26,6 +26,6 @@ Push to `main` to build and deploy through GitHub Actions. Pages uses the GitHub
 
 ## Research attribution
 
-Case pages cite the original publication and distinguish its contributions from Lavax's AI-assisted reproduction. QR-grid antenna downloads offer the final HFSS/FEM v1, CST/FIT v1 and FEKO/MoM v3 core projects; the coupler download offers only baseline. External results/cache directories, original papers and course reports are not distributed. Each QR download includes source attribution, software-release information and native-file hashes in its README.
+Case pages cite the original publication and distinguish its contributions from Lavax's AI-assisted reproduction. QR-grid antenna downloads offer the final HFSS/FEM, CST/FIT and FEKO/MoM core projects; the coupler download offers only baseline. Public QR filenames omit engineering revision suffixes; native file contents are unchanged. External results/cache directories, original papers and course reports are not distributed. Each QR download includes source attribution, software-release information and native-file hashes in its README.
 
 See [LICENSE](LICENSE) for reuse terms and [LOCAL_PREVIEW.md](LOCAL_PREVIEW.md) for local verification and rollback notes.
